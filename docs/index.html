@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Comedor Ecodrill</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-ecodrill-lime { background-color: #A5C249; }
+        .text-ecodrill-lime { color: #A5C249; }
+        .bg-ecodrill-dark { background-color: #2D3748; }
+        .text-ecodrill-dark { color: #2D3748; }
+        .border-ecodrill-lime { border-color: #A5C249; }
+        .toast {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.5s, visibility 0s 0.5s;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-ecodrill-dark">
+
+    <div id="app" class="min-h-screen w-full p-2 sm:p-4 flex items-center justify-center">
+        <div class="w-full max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+            <header class="bg-ecodrill-dark p-4 flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-0">
+                <div class="flex items-center space-x-3">
+                    <svg class="h-10 w-10 text-ecodrill-lime" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M50 0L0 25V75L50 100L100 75V25L50 0ZM15 32.5L50 50L85 32.5L50 15L15 32.5ZM50 85L15 67.5V40L50 57.5V85ZM85 67.5L50 85V57.5L85 40V67.5Z"/>
+                    </svg>
+                    <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-x-2">
+                        <h1 class="text-2xl font-bold text-white tracking-wider">ECODRILL</h1>
+                        <span class="text-gray-300 font-light text-sm sm:text-base">Control de Comedor</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button id="user-view-btn" class="view-btn px-4 py-2 text-sm font-medium rounded-lg shadow-md focus:outline-none">Usuario</button>
+                    <button id="admin-view-btn" class="view-btn px-4 py-2 text-sm font-medium rounded-lg shadow-md focus:outline-none">Admin</button>
+                    <button id="reports-view-btn" class="view-btn px-4 py-2 text-sm font-medium rounded-lg shadow-md focus:outline-none">Reportes</button>
+                </div>
+            </header>
+
+            <main class="p-4 md:p-8">
+                <!-- ========= VISTA DE USUARIO / ESCÁNER ========= -->
+                <div id="user-view" class="view-panel">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ecodrill-dark">Registro de Comidas</h2>
+                        <p class="text-gray-500 mt-1">Escanee o ingrese el código de su carné.</p>
+                    </div>
+                    <div class="max-w-md mx-auto">
+                        <div class="relative">
+                            <input type="text" id="barcode-input" placeholder="Ingrese el código de barras aquí..." class="w-full px-5 py-3 text-lg border-2 border-gray-300 rounded-lg focus:outline-none focus:border-ecodrill-lime transition-colors">
+                            <button id="scan-btn" class="absolute top-1/2 right-3 -translate-y-1/2 px-4 py-2 bg-ecodrill-lime text-white font-semibold rounded-lg hover:bg-opacity-90 transition-transform transform active:scale-95">Registrar</button>
+                        </div>
+                    </div>
+                    <div id="user-info-panel" class="mt-8 max-w-md mx-auto bg-gray-50 p-6 rounded-xl shadow-inner hidden">
+                        <div class="text-center mb-4">
+                            <h3 id="user-name" class="text-2xl font-semibold"></h3>
+                            <p id="user-id" class="text-gray-500"></p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                            <div id="meal-breakfast" class="p-4 rounded-lg bg-gray-200"><span class="text-2xl">🍳</span><p class="font-medium mt-1">Desayuno</p></div>
+                            <div id="meal-lunch" class="p-4 rounded-lg bg-gray-200"><span class="text-2xl"> pranzo</span><p class="font-medium mt-1">Almuerzo</p></div>
+                            <div id="meal-dinner" class="p-4 rounded-lg bg-gray-200"><span class="text-2xl">🍽️</span><p class="font-medium mt-1">Cena</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========= VISTA DE ADMINISTRADOR ========= -->
+                <div id="admin-view" class="view-panel hidden">
+                     <div class="text-center mb-6">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ecodrill-dark">Panel de Administrador</h2>
+                        <p class="text-gray-500 mt-1">Consulta los registros de un día específico.</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-4 justify-center mb-6 items-center">
+                         <input type="text" id="admin-search-input" placeholder="Buscar por nombre o ID..." class="w-full md:w-1/3 px-4 py-2 border border-gray-300 rounded-lg">
+                         <input type="date" id="admin-date-filter" class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Identificación</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Desayuno</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Almuerzo</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Cena</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-user-list" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                         <p id="admin-no-results" class="text-center py-4 text-gray-500 hidden">No se encontraron resultados.</p>
+                    </div>
+                </div>
+
+                <!-- ========= VISTA DE REPORTES ========= -->
+                <div id="reports-view" class="view-panel hidden">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ecodrill-dark">Reportes de Consumo</h2>
+                        <p class="text-gray-500 mt-1">Selecciona un rango de fechas para generar el reporte.</p>
+                    </div>
+                     <div class="flex flex-col md:flex-row gap-4 justify-center mb-6 items-center">
+                         <label for="report-start-date" class="font-medium">Desde:</label>
+                         <input type="date" id="report-start-date" class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg">
+                         <label for="report-end-date" class="font-medium">Hasta:</label>
+                         <input type="date" id="report-end-date" class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg">
+                         <button id="generate-report-btn" class="w-full md:w-auto px-5 py-2 bg-ecodrill-dark text-white font-semibold rounded-lg hover:bg-opacity-90">Generar</button>
+                    </div>
+                    
+                    <!-- Resumen de Reporte -->
+                    <div id="report-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 hidden">
+                         <div class="bg-gray-100 p-4 rounded-lg text-center"><p class="text-sm text-gray-600">Total Comidas</p><p id="summary-total" class="text-2xl font-bold"></p></div>
+                         <div class="bg-gray-100 p-4 rounded-lg text-center"><p class="text-sm text-gray-600">Desayunos</p><p id="summary-breakfast" class="text-2xl font-bold"></p></div>
+                         <div class="bg-gray-100 p-4 rounded-lg text-center"><p class="text-sm text-gray-600">Almuerzos</p><p id="summary-lunch" class="text-2xl font-bold"></p></div>
+                         <div class="bg-gray-100 p-4 rounded-lg text-center"><p class="text-sm text-gray-600">Cenas</p><p id="summary-dinner" class="text-2xl font-bold"></p></div>
+                    </div>
+
+                    <!-- Tabla de Reporte -->
+                    <div id="report-table-container" class="overflow-y-auto max-h-96 hidden">
+                        <table class="min-w-full bg-white">
+                             <thead class="bg-gray-50 sticky top-0">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-details-list" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                     <p id="report-no-results" class="text-center py-4 text-gray-500 hidden">No hay registros en el rango de fechas seleccionado.</p>
+                </div>
+            </main>
+        </div>
+        
+        <div id="toast-message" class="toast fixed bottom-5 right-5 px-6 py-3 rounded-lg text-white font-semibold shadow-lg z-50">
+            <span id="toast-text"></span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATOS DE SIMULACIÓN ---
+            const users = [
+                { id: '71234567', name: 'Carlos Andrade', employeeId: 'ECO-101' },
+                { id: '98765432', name: 'Sofia Vergara', employeeId: 'ECO-102' },
+                { id: '12345678', name: 'Juan Perez', employeeId: 'ECO-103' },
+                { id: '87654321', name: 'Ana Garcia', employeeId: 'ECO-104' },
+                { id: '11223344', name: 'Luisa Martinez', employeeId: 'ECO-105' }
+            ];
+            let records = []; // { userId: '123...', mealType: 'lunch', date: '2025-10-17' }
+
+            // --- ELEMENTOS DEL DOM ---
+            const viewBtns = document.querySelectorAll('.view-btn');
+            const viewPanels = document.querySelectorAll('.view-panel');
+            const barcodeInput = document.getElementById('barcode-input');
+            const scanBtn = document.getElementById('scan-btn');
+            const userInfoPanel = document.getElementById('user-info-panel');
+            const userNameEl = document.getElementById('user-name');
+            const userIdEl = document.getElementById('user-id');
+            const mealBreakfastEl = document.getElementById('meal-breakfast');
+            const mealLunchEl = document.getElementById('meal-lunch');
+            const mealDinnerEl = document.getElementById('meal-dinner');
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+
+            // Admin elements
+            const adminUserList = document.getElementById('admin-user-list');
+            const adminSearchInput = document.getElementById('admin-search-input');
+            const adminDateFilter = document.getElementById('admin-date-filter');
+            const adminNoResults = document.getElementById('admin-no-results');
+
+            // Report elements
+            const reportStartDate = document.getElementById('report-start-date');
+            const reportEndDate = document.getElementById('report-end-date');
+            const generateReportBtn = document.getElementById('generate-report-btn');
+            const reportSummary = document.getElementById('report-summary');
+            const reportTableContainer = document.getElementById('report-table-container');
+            const reportDetailsList = document.getElementById('report-details-list');
+            const reportNoResults = document.getElementById('report-no-results');
+
+            let lastScannedUserId = null;
+
+            // --- FUNCIONES DE UTILIDAD ---
+            const getTodayString = () => new Date().toISOString().split('T')[0];
+
+            const showToast = (message, isSuccess) => {
+                toastText.textContent = message;
+                toast.className = 'toast show fixed bottom-5 right-5 px-6 py-3 rounded-lg text-white font-semibold shadow-lg z-50';
+                toast.classList.add(isSuccess ? 'bg-green-500' : 'bg-red-500');
+                setTimeout(() => { toast.classList.remove('show'); }, 3000);
+            };
+
+            const getMealType = () => {
+                const hour = new Date().getHours();
+                if (hour >= 5 && hour < 10) return 'breakfast';
+                if (hour >= 12 && hour < 15) return 'lunch';
+                if (hour >= 18 && hour < 21) return 'dinner';
+                return null;
+            };
+            
+            // --- LÓGICA DE DATOS ---
+            const generateMockData = () => {
+                const today = new Date();
+                for (let i = 0; i < 30; i++) { // Generar datos para los últimos 30 días
+                    const date = new Date();
+                    date.setDate(today.getDate() - i);
+                    const dateString = date.toISOString().split('T')[0];
+                    
+                    users.forEach(user => {
+                        if (Math.random() > 0.3) records.push({ userId: user.id, mealType: 'breakfast', date: dateString });
+                        if (Math.random() > 0.2) records.push({ userId: user.id, mealType: 'lunch', date: dateString });
+                        if (Math.random() > 0.6) records.push({ userId: user.id, mealType: 'dinner', date: dateString });
+                    });
+                }
+            };
+            
+            // --- LÓGICA DE VISTAS ---
+            const switchView = (viewId) => {
+                viewPanels.forEach(p => p.classList.add('hidden'));
+                document.getElementById(viewId).classList.remove('hidden');
+
+                viewBtns.forEach(b => {
+                    b.classList.remove('bg-ecodrill-lime', 'text-white');
+                    b.classList.add('bg-gray-200', 'text-ecodrill-dark');
+                });
+                const activeBtn = document.querySelector(`[id="${viewId}-btn"]`);
+                activeBtn.classList.add('bg-ecodrill-lime', 'text-white');
+                activeBtn.classList.remove('bg-gray-200', 'text-ecodrill-dark');
+
+                if (viewId === 'admin-view') {
+                    populateAdminList();
+                }
+            };
+
+            // --- VISTA DE USUARIO ---
+            const updateUserInfoPanel = (user, date) => {
+                userNameEl.textContent = user.name;
+                userIdEl.textContent = `ID: ${user.employeeId}`;
+
+                const userRecordsToday = records.filter(r => r.userId === user.id && r.date === date);
+                
+                const meals = {
+                    breakfast: userRecordsToday.some(r => r.mealType === 'breakfast'),
+                    lunch: userRecordsToday.some(r => r.mealType === 'lunch'),
+                    dinner: userRecordsToday.some(r => r.mealType === 'dinner')
+                };
+
+                const updateMealCard = (element, consumed) => {
+                    element.classList.toggle('bg-ecodrill-lime', consumed);
+                    element.classList.toggle('text-white', consumed);
+                    element.classList.toggle('bg-gray-200', !consumed);
+                };
+
+                updateMealCard(mealBreakfastEl, meals.breakfast);
+                updateMealCard(mealLunchEl, meals.lunch);
+                updateMealCard(mealDinnerEl, meals.dinner);
+
+                userInfoPanel.classList.remove('hidden');
+            };
+            
+            const registerMeal = () => {
+                const barcode = barcodeInput.value.trim();
+                const user = users.find(u => u.id === barcode);
+                
+                if (!barcode) { showToast('Por favor, ingrese un código.', false); return; }
+                if (!user) { showToast('Usuario no encontrado.', false); userInfoPanel.classList.add('hidden'); return; }
+
+                lastScannedUserId = user.id;
+                const mealType = getMealType();
+                const today = getTodayString();
+
+                if (!mealType) { showToast('Fuera de horario de comidas.', false); return; }
+
+                const alreadyRegistered = records.some(r => r.userId === user.id && r.mealType === mealType && r.date === today);
+                
+                const mealName = mealType === 'lunch' ? 'almuerzo' : (mealType === 'breakfast' ? 'desayuno' : 'cena');
+                if (alreadyRegistered) {
+                    showToast(`El ${mealName} ya fue registrado hoy.`, false);
+                } else {
+                    records.push({ userId: user.id, mealType: mealType, date: today });
+                    showToast(`Registro de ${mealName} exitoso.`, true);
+                }
+
+                updateUserInfoPanel(user, today);
+                barcodeInput.value = '';
+                barcodeInput.focus();
+            };
+
+            // --- VISTA DE ADMINISTRADOR ---
+            const populateAdminList = () => {
+                const date = adminDateFilter.value || getTodayString();
+                const searchQuery = adminSearchInput.value.toLowerCase();
+
+                const dailyRecords = records.filter(r => r.date === date);
+                
+                let userSummaries = users.map(user => {
+                    const userRecords = dailyRecords.filter(r => r.userId === user.id);
+                    return {
+                        ...user,
+                        meals: {
+                            breakfast: userRecords.some(r => r.mealType === 'breakfast'),
+                            lunch: userRecords.some(r => r.mealType === 'lunch'),
+                            dinner: userRecords.some(r => r.mealType === 'dinner')
+                        }
+                    };
+                });
+
+                if (searchQuery) {
+                    userSummaries = userSummaries.filter(u => 
+                        u.name.toLowerCase().includes(searchQuery) || 
+                        u.employeeId.toLowerCase().includes(searchQuery)
+                    );
+                }
+
+                adminUserList.innerHTML = '';
+                if (userSummaries.length === 0) {
+                    adminNoResults.classList.remove('hidden');
+                    return;
+                }
+                adminNoResults.classList.add('hidden');
+
+                userSummaries.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">${user.name}</div></td>
+                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-500">${user.employeeId}</div></td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center text-xl">${user.meals.breakfast ? '✅' : '❌'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center text-xl">${user.meals.lunch ? '✅' : '❌'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center text-xl">${user.meals.dinner ? '✅' : '❌'}</td>
+                    `;
+                    adminUserList.appendChild(row);
+                });
+            };
+
+            // --- VISTA DE REPORTES ---
+            const generateReport = () => {
+                const startDate = reportStartDate.value;
+                const endDate = reportEndDate.value;
+
+                if (!startDate || !endDate) {
+                    showToast('Por favor, seleccione un rango de fechas.', false);
+                    return;
+                }
+                 if (startDate > endDate) {
+                    showToast('La fecha de inicio no puede ser posterior a la fecha de fin.', false);
+                    return;
+                }
+
+                const filteredRecords = records.filter(r => r.date >= startDate && r.date <= endDate);
+                reportDetailsList.innerHTML = '';
+
+                if (filteredRecords.length === 0) {
+                    reportSummary.classList.add('hidden');
+                    reportTableContainer.classList.add('hidden');
+                    reportNoResults.classList.remove('hidden');
+                    return;
+                }
+
+                reportNoResults.classList.add('hidden');
+                
+                let breakfastCount = 0, lunchCount = 0, dinnerCount = 0;
+                
+                filteredRecords.sort((a, b) => b.date.localeCompare(a.date)); // Ordenar por fecha descendente
+
+                filteredRecords.forEach(record => {
+                    const user = users.find(u => u.id === record.userId);
+                    if (record.mealType === 'breakfast') breakfastCount++;
+                    else if (record.mealType === 'lunch') lunchCount++;
+                    else if (record.mealType === 'dinner') dinnerCount++;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${record.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${user?.name || 'N/A'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${user?.employeeId || 'N/A'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 capitalize">${record.mealType}</td>
+                    `;
+                    reportDetailsList.appendChild(row);
+                });
+                
+                document.getElementById('summary-total').textContent = filteredRecords.length;
+                document.getElementById('summary-breakfast').textContent = breakfastCount;
+                document.getElementById('summary-lunch').textContent = lunchCount;
+                document.getElementById('summary-dinner').textContent = dinnerCount;
+                
+                reportSummary.classList.remove('hidden');
+                reportTableContainer.classList.remove('hidden');
+            };
+
+            // --- EVENT LISTENERS ---
+            viewBtns.forEach(btn => btn.addEventListener('click', () => switchView(btn.id.replace('-btn', ''))));
+            scanBtn.addEventListener('click', registerMeal);
+            barcodeInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') registerMeal(); });
+            
+            adminSearchInput.addEventListener('input', populateAdminList);
+            adminDateFilter.addEventListener('change', populateAdminList);
+            generateReportBtn.addEventListener('click', generateReport);
+
+            // --- INICIALIZACIÓN ---
+            const todayStr = getTodayString();
+            adminDateFilter.value = todayStr;
+            reportEndDate.value = todayStr;
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
+            reportStartDate.value = thirtyDaysAgo.toISOString().split('T')[0];
+
+            generateMockData();
+            switchView('user-view');
+        });
+    </script>
+</body>
+</html>
+
